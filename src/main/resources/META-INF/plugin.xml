@@ -8,6 +8,7 @@
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="RSL" language="RSL" extensions="mac"
                   implementationClass="dev.doshikking.rsl.RslFileType" fieldName="INSTANCE"/>
+        <lang.commenter language="RSL" implementationClass="dev.doshikking.rsl.RslCommenter"/>
         <lang.parserDefinition language="RSL" implementationClass="dev.doshikking.rsl.RslParserDefinition"/>
         <lang.syntaxHighlighterFactory language="RSL" implementationClass="dev.doshikking.rsl.RslHighlighterFactory"/>
         <externalAnnotator language="RSL" implementationClass="dev.doshikking.rsl.RslAnnotator"/>

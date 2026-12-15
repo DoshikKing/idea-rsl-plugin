@@ -35,6 +35,8 @@ public final class RslAnalysisTest {
     }
 
     private static void validModules() {
+        clean("result = a > 0 && b != 0 || fallback ? f(a ? b : c) : d ? -1 : 0;");
+        clean("result = a ? b ? c : d : e;");
         clean("""
                 supplierBillID[supplierBillID.size] = javaObj.supplierBillID.get(i);
                 Ob.prop [1] = items[byKey["]"]][0];
@@ -96,6 +98,9 @@ public final class RslAnalysisTest {
     }
 
     private static void diagnostics() {
+        problem("x = a ? b;", ";", "Ожидается «:»");
+        problem("x = a ? b : ;", ";", "Ожидается выражение");
+        problem("x = a && ;", ";", "Ожидается выражение");
         problem("if () end;", ")", "выражение в условии");
         problem("while true\n  break\nend;", "true", "Ожидается «(» после «while»");
         problem("if (true) else elif (false) end;", "elif", "перед «else»");

@@ -94,7 +94,8 @@ final class RslTokens {
             case ':' -> new Match(Kind.COLON, next);
             case ';' -> new Match(Kind.SEMICOLON, next);
             case '.' -> new Match(Kind.DOT, next);
-            case '+', '-', '*', '/', '@' -> new Match(Kind.OPERATOR, next);
+            case '&', '|' -> second == first ? new Match(Kind.OPERATOR, next + 1) : new Match(Kind.BAD, next);
+            case '?', '+', '-', '*', '/', '@' -> new Match(Kind.OPERATOR, next);
             case '<', '>' -> new Match(Kind.OPERATOR, second == '=' ? next + 1 : next);
             case '=' -> second == '=' ? new Match(Kind.OPERATOR, next + 1) : new Match(Kind.ASSIGN, next);
             case '!' -> second == '=' ? new Match(Kind.OPERATOR, next + 1) : new Match(Kind.BAD, next);

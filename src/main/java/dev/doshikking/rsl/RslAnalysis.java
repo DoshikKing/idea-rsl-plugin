@@ -423,7 +423,13 @@ final class RslAnalysis {
                         if (left.name != null) recordWrite(left.name);
                     }
                 }
-                expression(precedence == 1 ? precedence : precedence + 1);
+                if (operator.text().equals("?")) {
+                    expression(1);
+                    require(Kind.COLON, "Ожидается «:» в тернарном выражении");
+                    expression(precedence);
+                } else {
+                    expression(precedence == 1 ? precedence : precedence + 1);
+                }
                 left = Target.VALUE;
                 precedence = precedence(current());
             }
@@ -437,7 +443,7 @@ final class RslAnalysis {
         Token token = current();
         if (atWord("not") || at(Kind.OPERATOR) && Set.of("+", "-", "@").contains(token.text())) {
             advance();
-            expression(5);
+            expression(8);
             return Target.VALUE;
         }
 
@@ -497,9 +503,12 @@ final class RslAnalysis {
         if (token.kind() == Kind.ASSIGN) return 1;
         if (token.kind() != Kind.OPERATOR && token.kind() != Kind.KEYWORD) return 0;
         return switch (token.word()) {
-            case "==", "!=", "<", "<=", ">", ">=" -> 2;
-            case "+", "-", "or" -> 3;
-            case "*", "/", "and" -> 4;
+            case "?" -> 2;
+            case "||" -> 3;
+            case "&&" -> 4;
+            case "==", "!=", "<", "<=", ">", ">=" -> 5;
+            case "+", "-", "or" -> 6;
+            case "*", "/", "and" -> 7;
             default -> 0;
         };
     }

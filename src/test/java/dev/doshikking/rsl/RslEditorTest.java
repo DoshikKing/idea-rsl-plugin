@@ -8,6 +8,20 @@ import com.intellij.openapi.fileTypes.SyntaxHighlighterFactory;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
 public final class RslEditorTest extends BasePlatformTestCase {
+    public void testCommentActions() {
+        myFixture.configureByText("lines.mac", "<selection>a = 1;\nb = 2;</selection>");
+        myFixture.performEditorAction(IdeActions.ACTION_COMMENT_LINE);
+        assertEquals("//a=1;\n//b=2;", myFixture.getEditor().getDocument().getText().replace(" ", ""));
+        myFixture.performEditorAction(IdeActions.ACTION_COMMENT_LINE);
+        myFixture.checkResult("a = 1;\nb = 2;");
+
+        myFixture.configureByText("block.mac", "a = 1<selection> + 2</selection>;");
+        myFixture.performEditorAction(IdeActions.ACTION_COMMENT_BLOCK);
+        myFixture.checkResult("a = 1/* + 2*/;");
+        myFixture.performEditorAction(IdeActions.ACTION_COMMENT_BLOCK);
+        myFixture.checkResult("a = 1 + 2;");
+    }
+
     public void testNavigationAndUsagesRespectScopes() {
         String source = """
                 var amount = 1;
