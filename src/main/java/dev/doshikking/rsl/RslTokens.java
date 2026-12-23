@@ -68,11 +68,12 @@ final class RslTokens {
             }
             return new Match(Kind.OPEN_STRING, next);
         }
-        if (first == '{' || first == '[' && (state & AFTER_VALUE) == 0) {
-            char close = first == '{' ? '}' : ']';
-            while (next < end && text.charAt(next) != close) next++;
-            if (next < end) return new Match(first == '{' ? Kind.SPECIAL_NAME : Kind.FORM, next + 1);
-            return new Match(first == '{' ? Kind.OPEN_NAME : Kind.OPEN_FORM, next);
+        if (first == '{') {
+            while (next < end && text.charAt(next) != '}') next++;
+            return next < end ? new Match(Kind.SPECIAL_NAME, next + 1) : new Match(Kind.OPEN_NAME, end);
+        }
+        if (first == '[' && (state & AFTER_VALUE) == 0) {
+            return form(text, next, end);
         }
         if (letter(first)) {
             while (next < end && (letter(text.charAt(next)) || digit(text.charAt(next)))) next++;
@@ -151,6 +152,25 @@ final class RslTokens {
             };
             default -> depth == 0 ? 0 : depth | header;
         };
+    }
+
+    private static Match form(CharSequence text, int next, int end) {
+        int depth = 1;
+        while (next < end) {
+            char current = text.charAt(next++);
+            if (current == '\'' || current == '"') {
+                if (current == '\'' && letter(text.charAt(next - 2)) && letter(at(text, next, end))) continue;
+                // A lone apostrophe in plain output must not hide the closing bracket.
+                int i = next;
+                while (i < end && !newLine(text.charAt(i)) && text.charAt(i) != current) i++;
+                if (i < end && text.charAt(i) == current) next = i + 1;
+            } else if (current == '[') {
+                depth++;
+            } else if (current == ']' && --depth == 0) {
+                return new Match(Kind.FORM, next);
+            }
+        }
+        return new Match(Kind.OPEN_FORM, end);
     }
 
     private static Match number(CharSequence text, int start, int end, char first) {

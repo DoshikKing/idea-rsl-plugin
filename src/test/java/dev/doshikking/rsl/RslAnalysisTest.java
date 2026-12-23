@@ -8,6 +8,7 @@ import static dev.doshikking.rsl.RslTokens.Kind;
 public final class RslAnalysisTest {
     public static void main(String[] args) {
         lexer();
+        captureOutput();
         validModules();
         diagnostics();
         System.out.println("RSL lexer and static analyzer checks passed");
@@ -32,6 +33,31 @@ public final class RslAnalysisTest {
                 Kind.COMMA, Kind.NAME, Kind.ASSIGN, Kind.NUMBER, Kind.COMMA, Kind.NAME, Kind.ASSIGN, Kind.NUMBER,
                 Kind.SEMICOLON, Kind.BLOCK_COMMENT, Kind.LINE_COMMENT, Kind.FORM, Kind.LPAREN, Kind.SPECIAL_NAME,
                 Kind.COMMA, Kind.STRING, Kind.RPAREN, Kind.SEMICOLON)) : actual;
+    }
+
+    private static void captureOutput() {
+        String form = """
+                [
+                  SELECT CASE WHEN g.t_ErrorText ~ '^[A-Za-z]+[0-9]+'
+                    THEN split_part(g.t_ErrorText, ':', 1) ELSE '' END AS ErrorCode,
+                    'it''s ]', '[', values[indexes[1]]
+                  FROM requests g
+                ]""";
+        assert RslTokens.scan(form + ";", 0, form.length() + 1, 0)
+                .equals(new RslTokens.Match(Kind.FORM, form.length()));
+        clean("""
+                private macro getQuery()
+                  CaptureOutput();
+                  %s;
+                  var query = StopCaptureOutput();
+                  return query;
+                end;
+                """.formatted(form));
+        String adjacent = "[don't]; [don't];";
+        assert RslTokens.scan(adjacent, 0, adjacent.length(), 0).end() == "[don't]".length();
+        clean("[ SELECT \"]\", ']' ]; [next];");
+        String open = "[ SELECT '[0-9]', arr[1]";
+        assert RslTokens.scan(open, 0, open.length(), 0).kind() == Kind.OPEN_FORM;
     }
 
     private static void validModules() {
